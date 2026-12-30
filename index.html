@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>邮箱验证 | MathCoach</title>
+<style>
+body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center; background:#f6f9fb; color:#172a35; font: 1rem/1.8 system-ui, sans-serif }
+main { width:min(26rem, 86%); padding:3rem 0; text-align:center }
+strong { display:block; font-size:1.25rem }
+.mail { margin:2.5rem auto 1.5rem; width:3.5rem; height:2.25rem; border:3px solid currentColor; border-radius:6px; overflow:hidden; color:#087561 }
+.mail::before { content:''; display:block; width:2.5rem; height:2.5rem; border:solid currentColor; border-width:0 3px 3px 0; transform:translate(.42rem,-1.35rem) rotate(45deg) }
+main[data-state=error] .mail { color:#b64227 }
+h1 { font-size:1.6rem; line-height:1.4; margin:0 }
+p { color:#425769; margin:.8rem 0 2rem }
+small { display:block; padding-top:1rem; border-top:1px solid #d5dfe4; color:#546674 }
+</style>
+</head>
+<body>
+<main>
+<strong>MathCoach</strong>
+<div class="mail" aria-hidden="true"></div>
+<h1>邮箱验证</h1>
+<p>请打开最新一封注册邮件，点击确认链接。如果已经确认，请返回 MathCoach 登录。</p>
+<small>请勿转发验证邮件或分享验证链接。</small>
+</main>
+<script>
+(() => {
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+  const failed = [fragment, query].some(params =>
+    ['error', 'error_code', 'error_description'].some(key => params.has(key)));
+  function show(state, title, message) {
+    document.querySelector('main').dataset.state = state;
+    document.querySelector('h1').textContent = title;
+    document.querySelector('p').textContent = message;
+  }
+  if (failed) {
+    show('error', '验证链接不可用', '链接可能已过期或已使用。请先返回 MathCoach 尝试登录。如果仍提示邮箱未确认，请使用最新的确认邮件。');
+  } else if (fragment.get('type') === 'signup' && fragment.get('access_token')) {
+    show('signup', '请返回 MathCoach 登录', '关闭此页面，用注册时的邮箱和密码登录。');
+  }
+})();
+</script>
+</body>
+</html>
